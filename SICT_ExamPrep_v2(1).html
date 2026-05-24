@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SICT Exam Prep v2 — AMPP 2023</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+:root {
+  --bg:#060d1a;--surface:#0d1b2e;--surface2:#132440;--border:#1a3050;
+  --accent:#00e5a0;--accent2:#f7c948;--accent3:#ff5f57;--accent4:#7b8ff7;
+  --text:#dde6f0;--muted:#4a6080;--dim:#7a96b5;
+  --pass:#00c98a;--fail:#ff4444;
+  --d1:#f7c948;--d2:#00e5a0;--d3:#7b8ff7;--d4:#ff7b57;--d5:#ff5fa0;
+  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 15% 10%,rgba(0,229,160,.05) 0%,transparent 60%),radial-gradient(ellipse 50% 60% at 85% 90%,rgba(123,143,247,.04) 0%,transparent 60%);pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:0 18px;}
+
+/* HEADER */
+header{padding:28px 0 20px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.badge{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(0,229,160,.3);padding:3px 10px;border-radius:2px;display:inline-block;margin-bottom:10px;}
+header h1{font-size:clamp(20px,4vw,30px);font-weight:600;letter-spacing:-.025em;line-height:1.2;}
+header h1 em{color:var(--accent);font-style:normal;}
+.sub{color:var(--dim);font-size:13px;margin-top:6px;}
+
+/* EPG GRID */
+.epg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px;}
+.epg-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 10px;position:relative;overflow:hidden;cursor:pointer;transition:all .2s;}
+.epg-card:hover{border-color:currentColor;transform:translateY(-1px);}
+.epg-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.epg-card.d0::before,.epg-card.d0{border-top-color:var(--text);}
+.epg-card.d1::before{background:var(--d1);}
+.epg-card.d2::before{background:var(--d2);}
+.epg-card.d3::before{background:var(--d3);}
+.epg-card.d4::before{background:var(--d4);}
+.epg-card.d5::before{background:var(--d5);}
+.epg-card .pct{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1;}
+.epg-card.d0 .pct{color:var(--text);}
+.epg-card.d1 .pct{color:var(--d1);}
+.epg-card.d2 .pct{color:var(--d2);}
+.epg-card.d3 .pct{color:var(--d3);}
+.epg-card.d4 .pct{color:var(--d4);}
+.epg-card.d5 .pct{color:var(--d5);}
+.epg-card .dname{font-size:9px;color:var(--dim);margin-top:4px;line-height:1.4;letter-spacing:.04em;text-transform:uppercase;}
+.epg-card .dqs{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:2px;}
+.epg-card.active-tab{background:var(--surface2);}
+
+/* ALERT */
+.alert{background:rgba(247,201,72,.05);border:1px solid rgba(247,201,72,.15);border-radius:6px;padding:12px 16px;font-size:12px;color:var(--dim);margin-bottom:20px;line-height:1.6;}
+.alert strong{color:var(--accent2);}
+
+/* QUIZ BOX */
+.quiz-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.quiz-hdr{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.quiz-title-main{font-size:14px;font-weight:600;color:var(--text);}
+.quiz-title-sub{font-size:11px;color:var(--dim);margin-top:2px;}
+.prog-wrap{display:flex;align-items:center;gap:10px;}
+.prog-txt{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;}
+.prog-bar{width:100px;height:3px;background:var(--border);border-radius:2px;}
+.prog-fill{height:100%;border-radius:2px;background:var(--accent);transition:width .4s ease;}
+
+/* QUESTION */
+.q-area{padding:26px 22px;}
+.q-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+.q-num{font-family:var(--mono);font-size:10px;color:var(--accent);background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);padding:2px 9px;border-radius:2px;}
+.q-tag{font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.multi-badge{font-family:var(--mono);font-size:9px;color:var(--accent2);background:rgba(247,201,72,.08);border:1px solid rgba(247,201,72,.2);padding:2px 8px;border-radius:2px;}
+.q-text{font-size:15px;line-height:1.65;color:var(--text);margin-bottom:20px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:all .15s;background:var(--surface2);}
+.option:hover:not(.disabled){border-color:var(--accent);background:rgba(0,229,160,.04);}
+.option.selected{border-color:var(--accent);background:rgba(0,229,160,.05);}
+.option.correct{border-color:var(--pass)!important;background:rgba(0,201,138,.07)!important;}
+.option.wrong{border-color:var(--fail)!important;background:rgba(255,68,68,.07)!important;}
+.option.disabled{cursor:default;}
+.opt-key{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--border);width:22px;height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s;}
+.option.selected .opt-key{background:var(--accent);color:#000;}
+.option.correct .opt-key{background:var(--pass);color:#fff;}
+.option.wrong .opt-key{background:var(--fail);color:#fff;}
+.opt-text{font-size:13.5px;line-height:1.5;color:var(--dim);}
+.option.selected .opt-text,.option.correct .opt-text{color:var(--text);}
+.feedback{display:none;margin-top:16px;padding:14px;border-radius:6px;font-size:12.5px;line-height:1.6;}
+.feedback.show{display:block;}
+.feedback.ok{background:rgba(0,201,138,.06);border:1px solid rgba(0,201,138,.2);color:#6ee7b7;}
+.feedback.fail{background:rgba(255,68,68,.06);border:1px solid rgba(255,68,68,.2);color:#fca5a5;}
+.feedback strong{display:block;font-size:13px;margin-bottom:3px;}
+.ref-tag{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:14px;}
+
+/* FOOTER */
+.quiz-ftr{padding:16px 22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.score-lbl{font-family:var(--mono);font-size:11px;color:var(--muted);}
+.score-lbl span{color:var(--accent);font-size:14px;}
+.btn-row{display:flex;gap:8px;}
+.btn{font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:9px 20px;border-radius:5px;border:none;cursor:pointer;transition:all .15s;}
+.btn-p{background:var(--accent);color:#000;font-weight:600;}
+.btn-p:hover{background:#00ffb3;}
+.btn-p:disabled{background:var(--border);color:var(--muted);cursor:default;}
+.btn-s{background:var(--surface2);color:var(--dim);border:1px solid var(--border);}
+.btn-s:hover{border-color:var(--accent);color:var(--accent);}
+
+/* RESULTS */
+.results{display:none;padding:40px 22px;text-align:center;}
+.results.show{display:block;}
+.r-score{font-family:var(--mono);font-size:72px;font-weight:600;line-height:1;}
+.r-score.pass{color:var(--pass);}
+.r-score.fail{color:var(--fail);}
+.r-lbl{font-size:12px;color:var(--dim);margin-top:6px;margin-bottom:24px;}
+.r-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px;}
+.r-stat{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 18px;}
+.r-stat strong{display:block;font-family:var(--mono);font-size:24px;color:var(--text);}
+.r-stat span{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+.r-breakdown{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:24px;text-align:left;}
+.r-breakdown h4{font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+.domain-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.domain-row .dname{font-size:11px;color:var(--dim);width:160px;flex-shrink:0;}
+.domain-bar-bg{flex:1;height:4px;background:var(--border);border-radius:2px;}
+.domain-bar-fill{height:100%;border-radius:2px;}
+.domain-pct{font-family:var(--mono);font-size:11px;color:var(--muted);width:36px;text-align:right;}
+
+@media(max-width:600px){
+  .epg-grid{grid-template-columns:repeat(3,1fr);}
+  .quiz-hdr{flex-direction:column;align-items:flex-start;}
+  .prog-bar{width:70px;}
+  .q-text{font-size:14px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge">AMPP · SICT · CBT EXAM PREP · 2023 MANUAL</div>
+  <h1>Senior Internal Corrosion <em>Technologist</em></h1>
+  <p class="sub">Practice Exam · 155 questions · Aligned with AMPP EPG · 5 Chapters · Closed Book</p>
+</header>
+
+<div class="epg-grid" id="epgGrid">
+  <div class="epg-card d0 active-tab" onclick="loadDomain(0)">
+    <div class="pct">ALL</div>
+    <div class="dname">Full Simulation</div>
+    <div class="dqs">155 questions</div>
+  </div>
+  <div class="epg-card d1" onclick="loadDomain(1)">
+    <div class="pct">15%</div>
+    <div class="dname">Ch.1 Basics</div>
+    <div class="dqs">~11 exam qs</div>
+  </div>
+  <div class="epg-card d2" onclick="loadDomain(2)">
+    <div class="pct">60%</div>
+    <div class="dname">Ch.2 Assessment</div>
+    <div class="dqs">~45 exam qs</div>
+  </div>
+  <div class="epg-card d3" onclick="loadDomain(3)">
+    <div class="pct">20%</div>
+    <div class="dname">Ch.3 Mitigation</div>
+    <div class="dqs">~15 exam qs</div>
+  </div>
+  <div class="epg-card d4" onclick="loadDomain(4)">
+    <div class="pct">5%</div>
+    <div class="dname">Ch.4+5 Design/Risk</div>
+    <div class="dqs">~4 exam qs</div>
+  </div>
+</div>
+
+<div class="alert">
+  <strong>📋 Official EPG (2022):</strong> 75 questions · 2.5 hrs · Closed book CBT at Pearson VUE · Pass/Fail result only · Manual NOT provided · Reference PDF with conversions &amp; standards IS provided · This bank is based on the <strong>AMPP IC Level 2 Course Manual — December 2023</strong>.
+</div>
+
+<div class="quiz-box" id="quizBox">
+  <div class="quiz-hdr">
+    <div>
+      <div class="quiz-title-main" id="domainLabel">All Chapters — Full Simulation</div>
+      <div class="quiz-title-sub">SICT Body of Knowledge · AMPP EPG Aligned · 2023 Manual</div>
+    </div>
+    <div class="prog-wrap">
+      <span class="prog-txt" id="progTxt">1 / 155</span>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:1%"></div></div>
+    </div>
+  </div>
+
+  <div class="q-area" id="qArea"></div>
+
+  <div class="results" id="resultsScreen">
+    <div class="r-score" id="rScore">—</div>
+    <div class="r-lbl" id="rLbl"></div>
+    <div class="r-stats" id="rStats"></div>
+    <div class="r-breakdown" id="rBreakdown"></div>
+    <button class="btn btn-p" onclick="loadDomain(currentDomain)">↺ NEW SHUFFLE</button>
+    &nbsp;
+    <button class="btn btn-s" onclick="loadDomain(0)">ALL DOMAINS</button>
+  </div>
+
+  <div class="quiz-ftr" id="quizFtr">
+    <div class="score-lbl">Score: <span id="scoreLbl">0</span></div>
+    <div class="btn-row">
+      <button class="btn btn-s" id="skipBtn" onclick="skip()">SKIP →</button>
+      <button class="btn btn-p" id="nextBtn" onclick="next()" disabled>NEXT →</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// FULL QUESTION BANK — 155 Questions
+// Based on AMPP IC Level 2 Course Manual (December 2023)
+// Domain mapping: 1=Ch1 Basics, 2=Ch2 Assessment,
+//                 3=Ch3 Mitigation, 4=Ch4 Design + Ch5 Risk/Econ
+// ═══════════════════════════════════════════════════════════════
+const QB = [
+
+// ──────────────────────────────────────────────────────────────
+// DOMAIN 1 — CHAPTER 1: Do I Have An IC Problem? (35 questions)
+// ──────────────────────────────────────────────────────────────
+{d:1,s:"Basic Corrosion Cell",
+ q:"Which four components must ALL be present simultaneously for a corrosion cell to function?",
+ o:["Anode, Cathode, Electrolyte, Metallic connection","Anode, Cathode, Oxygen, Water","Metal, Acid, Humidity, Temperature","Iron, Sulfur, Water, Bacteria"],a:[0],r:"Ch.1 §1.1 Basic Corrosion Cell"},
+
+{d:1,s:"Basic Corrosion Cell",
+ q:"At the anode of a corrosion cell, what process occurs?",
+ o:["Reduction — electrons are gained by the metal","Oxidation — metal loses electrons and cations enter the electrolyte","Hydrogen recombination","Cathodic protection"],a:[1],r:"Ch.1 §1.1 Basic Corrosion Cell"},
+
+{d:1,s:"Basic Corrosion Cell",
+ q:"Regarding the electrolyte in a corrosion cell, which statement is correct?",
+ o:["A bulk liquid solution is always required","Only seawater qualifies as an electrolyte","Even a thin condensed film of moisture is sufficient for the corrosion reaction to proceed","The electrolyte provides electronic conduction between anode and cathode"],a:[2],r:"Ch.1 §1.1 Basic Corrosion Cell"},
+
+{d:1,s:"Forms of Corrosion",
+ q:"In uniform (general) corrosion, local anodes and cathodes:",
+ o:["Become fixed at specific discrete sites","Do not become fixed — they migrate over the surface","Are always located at welds","Only form in H₂S environments"],a:[1],r:"Ch.1 §1.1 Uniform Corrosion"},
+
+{d:1,s:"Forms of Corrosion",
+ q:"Uniform corrosion can be detected more easily from outside the pipe than pitting because:",
+ o:["It occurs only on the outer surface","Metal loss is spread over a larger area, making UT measurements more effective","It always produces visible rust","It causes measurable pressure drops"],a:[1],r:"Ch.1 §1.1 Uniform Corrosion"},
+
+{d:1,s:"Forms of Corrosion",
+ q:"The aspect ratio of a pit is defined as:",
+ o:["Depth divided by width","Width divided by depth","Volume divided by surface area","Length divided by diameter"],a:[1],r:"Ch.1 §1.1 Pitting"},
+
+{d:1,s:"Forms of Corrosion",
+ q:"Pitting is more difficult to predict and detect than uniform corrosion primarily because:",
+ o:["It only occurs in gas pipelines","It is somewhat unpredictable despite knowledge of promoting environments","It requires special chemical analysis to identify","It never produces corrosion products"],a:[1],r:"Ch.1 §1.1 Pitting"},
+
+{d:1,s:"Forms of Corrosion",
+ q:"Which environments have been specifically associated with pitting corrosion? SELECT THREE",
+ o:["H₂S","Dry nitrogen","CO₂","Chlorides"],a:[0,2,3],multi:true,r:"Ch.1 §1.1 Pitting"},
+
+{d:1,s:"Forms of Corrosion",
+ q:"Crevice corrosion is best described as localized corrosion occurring:",
+ o:["Only at welds due to metallurgical differences","At sites where free access to the bulk environment is restricted","Uniformly across the entire pipe surface","Only in the presence of oxygen"],a:[1],r:"Ch.1 §1.1 Crevice Corrosion"},
+
+{d:1,s:"Forms of Corrosion",
+ q:"Under-deposit corrosion is a specific type of:",
+ o:["Uniform corrosion","Crevice corrosion","Erosion-corrosion","Galvanic corrosion"],a:[1],r:"Ch.1 §1.1 Crevice Corrosion"},
+
+{d:1,s:"Forms of Corrosion",
+ q:"Mesa corrosion is recognized by:",
+ o:["Small round pits with high depth-to-width ratios","Large, flat-bottom formations with sharp edges","Step-wise cracking parallel to the pipe axis","Thin uniform wall loss across the surface"],a:[1],r:"Ch.1 §1.1 Mesa Corrosion"},
+
+{d:1,s:"Forms of Corrosion",
+ q:"ERW (Electric Resistance Welded) longitudinal seam pipe is susceptible to which specific form of localized corrosion?",
+ o:["Mesa corrosion","Under-deposit corrosion","Selective seam corrosion (grooving corrosion)","Cavitation"],a:[2],r:"Ch.1 §1.1 Weld Zone Corrosion"},
+
+{d:1,s:"EAC",
+ q:"Environmentally Assisted Cracking (EAC) is microscopically recognized by:",
+ o:["Wide, rounded grooves following flow direction","Tight cracks at right angles to the direction of maximum tensile stress","Large flat-bottom formations with sharp edges","Blistering at the pipe surface"],a:[1],r:"Ch.1 §1.1 EAC"},
+
+{d:1,s:"EAC",
+ q:"Which statement about EAC is correct?",
+ o:["EAC always shows visible metal loss before cracking","EAC may affect mechanical strength with no visible signs of damage or metal loss","EAC only occurs in carbon steel pipelines","EAC requires both oxygen and H₂S to be present"],a:[1],r:"Ch.1 §1.1 EAC"},
+
+{d:1,s:"Corrosion Mechanisms",
+ q:"In galvanic corrosion, the material that corrodes preferentially is:",
+ o:["The more noble (cathodic) material with positive potential","The material with the more negative potential (the anode)","The material with higher tensile strength","The material with larger surface area"],a:[1],r:"Ch.1 §1.2 Galvanic Corrosion"},
+
+{d:1,s:"Corrosion Mechanisms",
+ q:"Galvanic corrosion can occur between two sections of the SAME material in a pipeline when:",
+ o:["Both sections are in dry conditions","A new pipe section is connected to an older section — the older section's cathodic scale can attack the new section","Both sections operate at the same temperature","The pipe diameter changes between sections"],a:[1],r:"Ch.1 §1.2 Galvanic Corrosion"},
+
+{d:1,s:"Corrosion Mechanisms",
+ q:"In an oxygen concentration cell, the corrosion is most severe:",
+ o:["Outside the crevice where O₂ is abundant","Inside the crevice where O₂ concentration is low (anodic region)","At the entrance of the crevice due to metal ion concentration","At the highest-flow-velocity zone"],a:[1],r:"Ch.1 §1.2 Concentration Cells"},
+
+{d:1,s:"Corrosive Species",
+ q:"CO₂ becomes corrosive when it dissolves in water because:",
+ o:["It directly attacks the iron crystal structure","It forms carbonic acid (H₂CO₃) — CO₂ + H₂O → H₂CO₃","It raises the pH to corrosive levels","It generates iron sulfide deposits"],a:[1],r:"Ch.1 §1.2 Carbon Dioxide"},
+
+{d:1,s:"Corrosive Species",
+ q:"The CO₂ partial pressure formula is: mole% CO₂ × total pressure ÷ 100. The total pressure is defined as:",
+ o:["Operating pressure only","Gauge pressure + atmospheric pressure (0.101 MPa / 14.7 psi)","Atmospheric pressure only","Maximum allowable operating pressure"],a:[1],r:"Ch.1 §1.2 Carbon Dioxide"},
+
+{d:1,s:"Corrosive Species",
+ q:"CO₂ pitting in carbon steels typically occurs under which flow condition?",
+ o:["Highly turbulent, high velocity flow","Low velocity conditions","Supercritical flow only","Stratified two-phase flow only"],a:[1],r:"Ch.1 §1.2 Carbon Dioxide"},
+
+{d:1,s:"Corrosive Species",
+ q:"Iron carbonate (FeCO₃) scales in CO₂ systems are characteristically:",
+ o:["Thick, ductile, and resistant to flow damage","Thin, brittle, poorly adherent, and highly susceptible to flow damage","Electrically semi-conductive and cathodic to iron","Rapidly forming but highly protective"],a:[1],r:"Ch.1 §1.2 Carbon Dioxide"},
+
+{d:1,s:"Corrosive Species",
+ q:"Iron sulfide scales (H₂S systems) compared to iron carbonate scales (CO₂ systems) are generally:",
+ o:["More susceptible to velocity damage","Less susceptible to velocity damage due to rapid precipitation, mechanical properties, and low solubility","Equally susceptible to velocity damage","Anodic to iron and accelerate corrosion"],a:[1],r:"Ch.1 §1.2 Hydrogen Sulfide"},
+
+{d:1,s:"Corrosive Species",
+ q:"Iron sulfide scales are electrically semi-conductive and have which property relative to iron?",
+ o:["Anodic — they accelerate corrosion of the scale","Cathodic to iron","Neutral — they have no electrochemical effect","They act as insulating barriers"],a:[1],r:"Ch.1 §1.2 Hydrogen Sulfide"},
+
+{d:1,s:"Corrosive Species",
+ q:"Oxygen can cause significant corrosion in pipelines at concentrations as low as:",
+ o:["100 ppm","1,000 ppb","10–50 ppb","5% by volume"],a:[2],r:"Ch.1 §1.2 Oxygen"},
+
+{d:1,s:"Corrosive Species",
+ q:"Which is NOT listed as a source of oxygen contamination in pipelines?",
+ o:["Aerated fluids used in drilling and injection waters","Leaks at pump suctions","CO₂ injection for enhanced oil recovery","Air entering the system during maintenance"],a:[2],r:"Ch.1 §1.2 Oxygen"},
+
+{d:1,s:"EAC Mechanisms",
+ q:"Hydrogen Induced Cracking (HIC) is most commonly associated with:",
+ o:["High-strength steels above 500 MPa","Low-strength steels ≤ 359 MPa (soft steels)","Titanium alloys","Austenitic stainless steels in chloride environments"],a:[1],r:"Ch.1 EAC"},
+
+{d:1,s:"EAC Mechanisms",
+ q:"Unlike SSC, HIC:",
+ o:["Requires applied or residual stress to develop","Does NOT require residual or applied stress, and hardness control is NOT relevant to its prevention","Only affects high-hardness steels","Requires a chloride-containing environment"],a:[1],r:"Ch.1 §1.2 EAC / Ch.4 §4.5 HIC"},
+
+{d:1,s:"EAC Mechanisms",
+ q:"Sulfide Stress Cracking (SSC) is more prevalent in which type of steel?",
+ o:["Soft, low-strength steels","High-strength, high-hardness steels","Cast iron","Duplex stainless steel only"],a:[1],r:"Ch.1 EAC / Ch.4 §4.5 SSC"},
+
+{d:1,s:"EAC Mechanisms",
+ q:"SOHIC differs from HIC primarily in that SOHIC involves:",
+ o:["Cracking that does not require hydrogen diffusion","Through-wall cracking driven by applied or residual stresses","Only high-strength steels above 500 MPa","Corrosion exclusively from oxygen"],a:[1],r:"Ch.1 EAC"},
+
+{d:1,s:"Flow-Assisted Damage",
+ q:"Flow-assisted damage can include which physical manifestations?",
+ o:["Only round, discrete pits","Pits, grooves, and/or roughened surfaces that correspond to the direction of flow","Only cracks perpendicular to the flow","Flat-bottom formations with sharp edges"],a:[1],r:"Ch.1 §1.1 Flow-Assisted Damage"},
+
+{d:1,s:"IC Problem Assessment",
+ q:"A corrosion rate less than 0.025 mm/yr (<1 mpy) is categorized as:",
+ o:["Severe","High","Moderate","Low"],a:[3],r:"Ch.1 §1.5 / Table 2.2 SP0775"},
+
+{d:1,s:"IC Problem Assessment",
+ q:"A general corrosion rate greater than 0.25 mm/yr (>10 mpy) is categorized as:",
+ o:["Low","Moderate","High","Severe"],a:[3],r:"Ch.1 §1.5 / Table 2.2 SP0775"},
+
+{d:1,s:"IC Problem Assessment",
+ q:"When evaluating a past inspection to determine if it confirms no IC problem, which factor is MOST critical?",
+ o:["The inspector's certification level","The inspection method used and the location where it was performed","Whether it was documented in a formal report","The age of the pipeline at time of inspection"],a:[1],r:"Ch.1 §1.5 Inspections and Assessments"},
+
+{d:1,s:"IC Problem Assessment",
+ q:"Monitoring devices installed at the 12:00 position (top of pipe) may:",
+ o:["Overestimate corrosion rates in all conditions","Indicate lower corrosion rates than are being experienced (unless top-of-line corrosion is present)","Be preferred over 6:00 position in all gas systems","Be unaffected by circumferential position"],a:[1],r:"Ch.1 §1.5 Monitoring"},
+
+{d:1,s:"Scaling Indices",
+ q:"A positive Langelier Saturation Index (LSI) indicates:",
+ o:["A potential for corrosion","A potential for scaling","Neutral water chemistry","High chloride activity"],a:[1],r:"Ch.1 §1.5 Scaling"},
+
+{d:1,s:"Scaling Indices",
+ q:"The Ryznar Stability Index can ONLY be used for:",
+ o:["High TDS brine waters","Low TDS water (municipal water systems)","Seawater systems","Produced water with H₂S"],a:[1],r:"Ch.1 §1.5 Scaling"},
+
+{d:1,s:"Scaling Indices",
+ q:"The Stiff-Davis Index is specifically intended for use with:",
+ o:["Fresh water with low TDS","Municipal water systems","Brine (high TDS) waters","Condensed water with no buffering capacity"],a:[2],r:"Ch.1 §1.5 Scaling"},
+
+// ──────────────────────────────────────────────────────────────
+// DOMAIN 2 — CHAPTER 2: If Yes, How Bad Is It? (60 questions)
+// ──────────────────────────────────────────────────────────────
+{d:2,s:"Corrosion Rate Modeling",
+ q:"Corrosion rate models can be classified as mechanistic, empirical, or a combination. Which correctly describes a mechanistic model?",
+ o:["Uses experimental results to determine a correlation","Uses the electrochemical reaction to determine a corrosion rate","Relies exclusively on operational history","Is based only on flow regime data"],a:[1],r:"Ch.2 §2.1 Corrosion Rate Modeling"},
+
+{d:2,s:"Corrosion Rate Modeling",
+ q:"Which operating data is required at minimum to run a corrosion rate model?",
+ o:["Only pH and temperature","Only CO₂ and H₂S content","Pressure, temperature, and flow rate — at minimum","Wall thickness and pipe age only"],a:[2],r:"Ch.2 §2.1 Corrosion Rate Modeling"},
+
+{d:2,s:"Monitoring Techniques",
+ q:"The four categories used to classify monitoring techniques are:",
+ o:["Active, passive, periodic, continuous","Direct, indirect, intrusive, non-intrusive","Electrochemical, mechanical, acoustic, optical","Sampling, probing, imaging, chemical"],a:[1],r:"Ch.2 §2.2 Monitoring Techniques"},
+
+{d:2,s:"Monitoring Techniques",
+ q:"Which statement about monitoring technique selection is correct per the manual?",
+ o:["A single technique can work in all applications","No single corrosion monitoring technique will work in all applications — multiple may be needed","Coupons are always sufficient by themselves","Electronic probes replace the need for coupons"],a:[1],r:"Ch.2 §2.2"},
+
+{d:2,s:"Monitoring Location",
+ q:"Monitoring locations should be selected where corrosion is expected to be:",
+ o:["Least severe to establish a baseline","Most severe AND representative of the pipeline","At pig launchers only","At the highest pressure point in the system"],a:[1],r:"Ch.2 §2.2 Selection of Monitoring Locations"},
+
+{d:2,s:"Monitoring Location",
+ q:"Side streams differ from the main pipeline primarily because they:",
+ o:["Have a larger diameter and higher flow rate","Have a smaller diameter resulting in different flow rate and velocity — not fully representative","Operate at higher pressure than the main line","Are used only for chemical injection"],a:[1],r:"Ch.2 §2.2 Side Streams and Bypass Loops"},
+
+{d:2,s:"Corrosion Coupons",
+ q:"The general corrosion rate formula for coupons from NACE SP0775 uses which variables?",
+ o:["Mass loss, exposure time, surface area, and a unit factor","pH, temperature, pressure, and flow velocity","Wall thickness, pipe diameter, and exposure time","Electrochemical current, metal valence, and Faraday's constant"],a:[0],r:"Ch.2 §2.2 Corrosion Coupons"},
+
+{d:2,s:"Corrosion Coupons",
+ q:"According to NACE SP0775, a maximum pitting rate of <0.13 mm/yr is classified as:",
+ o:["Severe","High","Moderate","Low"],a:[3],r:"Ch.2 Table 2.2 SP0775"},
+
+{d:2,s:"Corrosion Coupons",
+ q:"According to NACE SP0775, a maximum pitting rate >0.38 mm/yr (>15 mpy) is classified as:",
+ o:["Low","Moderate","High","Severe"],a:[3],r:"Ch.2 Table 2.2 SP0775"},
+
+{d:2,s:"Corrosion Coupons",
+ q:"General corrosion rate from a coupon assumes:",
+ o:["Mass loss occurred at fixed anodic pits","Mass loss occurred uniformly over the coupon surface","Mass loss was concentrated at the edges","Mass loss occurred only in the aqueous phase"],a:[0],r:"Ch.2 §2.2 Corrosion Coupons"},
+
+{d:2,s:"Corrosion Coupons",
+ q:"A coupon is removed and found covered in a brown film. What may this indicate?",
+ o:["Iron sulfide from H₂S exposure","Iron carbonate from CO₂ exposure","Oxygen ingress (brown film vs. black or green)","Paraffinic oil coating from crude"],a:[2],r:"Ch.2 §2.2 Corrosion Coupons"},
+
+{d:2,s:"Corrosion Coupons",
+ q:"Which is NOT listed as an advantage of corrosion coupons?",
+ o:["Low material cost per coupon","Simple direct analysis in most cases","Provides real-time corrosion rates","Can be used in almost any environment"],a:[2],r:"Ch.2 §2.2 Corrosion Coupons Limitations"},
+
+{d:2,s:"Spool Piece",
+ q:"A spool piece differs from a coupon in that a spool piece:",
+ o:["Is a short actual pipe section (300–900 mm) exposed for longer periods (90 days to 2 years)","Is inserted into the line without removing and provides real-time data","Measures electrochemical noise to detect localized corrosion","Is installed without modifying the existing pipe"],a:[0],r:"Ch.2 §2.2 Spool Piece"},
+
+{d:2,s:"Anode/Cathode Area",
+ q:"A small anode/large cathode area ratio in a corrosion cell results in:",
+ o:["Lower anodic corrosion current density — less severe corrosion","Higher anodic corrosion current density — more severe localized corrosion","Equal corrosion rates at anode and cathode","No significant difference in corrosion severity"],a:[1],r:"Ch.2 §2.2 Anode/Cathode Area"},
+
+{d:2,s:"ER Probes",
+ q:"Electrical Resistance (ER) probes measure corrosion by:",
+ o:["Measuring the electrochemical polarization resistance between two electrodes","Detecting the increase in electrical resistance of the probe element as its cross-sectional area is reduced by corrosion","Mapping the magnetic flux distortion through the pipe wall","Analyzing dissolved iron concentration in the liquid phase"],a:[1],r:"Ch.2 §2.2 ER Probes"},
+
+{d:2,s:"ER Probes",
+ q:"ER probes are NOT sensitive to which type of corrosion?",
+ o:["General uniform corrosion","Localized pitting corrosion","Flow-assisted corrosion","Erosion at elbows"],a:[1],r:"Ch.2 §2.2 ER Probes Limitations"},
+
+{d:2,s:"ER Probes",
+ q:"The useful life of a wire probe element is compromised when its element is reduced to:",
+ o:["Half of its original thickness","One quarter of its original thickness","One tenth of its original thickness","75% of its original thickness"],a:[1],r:"Ch.2 §2.2 ER Probes"},
+
+{d:2,s:"ER Probes",
+ q:"In environments where conductive iron sulfide (FexSy) scales precipitate onto ER probe elements, what effect can occur?",
+ o:["Overestimation of metal loss","Underestimation of metal loss — bridging dampens the resistance change","No effect — ER probes are immune to scale deposits","Accelerated element failure"],a:[1],r:"Ch.2 §2.2 ER Probes Limitations"},
+
+{d:2,s:"ER Probes",
+ q:"Flush-mounted ER probes are specifically designed for:",
+ o:["High-temperature applications","Systems requiring regular pigging — they don't protrude into the pipe","Gas-phase-only environments","Environments with conductive scale deposits"],a:[1],r:"Ch.2 §2.2 ER Probes"},
+
+{d:2,s:"LPR Probes",
+ q:"LPR (Linear Polarization Resistance) probes can provide which unique advantage compared to coupons?",
+ o:["Cumulative wall loss measurement only","Instantaneous corrosion rate — without waiting for exposure periods","Detection of localized pitting","Hydrogen flux measurement"],a:[1],r:"Ch.2 §2.2 LPR Probes"},
+
+{d:2,s:"LPR Probes",
+ q:"LPR probes CANNOT be used in which environment?",
+ o:["Aqueous systems with continuous water phase","Gas-only dry systems — they require continuous water phase immersion","Water injection lines","Produced water pipelines"],a:[1],r:"Ch.2 §2.2 LPR Probes Limitations"},
+
+{d:2,s:"LPR Probes",
+ q:"LPR probes should NOT be used in sour (H₂S) systems because:",
+ o:["H₂S reacts with the electrode material","Conductive iron sulfide deposits can short-circuit the electrodes","The corrosion potential shifts beyond measurable range","H₂S increases the solution resistance above measurable limits"],a:[1],r:"Ch.2 §2.2 LPR Probes Limitations"},
+
+{d:2,s:"ECN",
+ q:"Electrochemical Noise (ECN) measures:",
+ o:["The applied potential and current between two identical electrodes","Naturally occurring fluctuations in potential and/or current generated by corrosion at the metal-electrolyte interface","The resistance increase due to metal loss","Acoustic emissions from cavitation or solid impacts"],a:[1],r:"Ch.2 §2.2 ECN"},
+
+{d:2,s:"ECN",
+ q:"A key advantage of ECN over LPR and ER is its ability to:",
+ o:["Operate in any environment including dry gas","Distinguish between general and localized corrosion through distinct noise signatures","Provide cumulative wall loss data","Operate independently of water phase"],a:[1],r:"Ch.2 §2.2 ECN"},
+
+{d:2,s:"Non-Intrusive Methods",
+ q:"Electrical Field Mapping (EFM) is classified as:",
+ o:["A direct intrusive technique","A direct non-intrusive technique","An indirect method","An in-line inspection tool"],a:[1],r:"Ch.2 §2.2 EFM"},
+
+{d:2,s:"Non-Intrusive Methods",
+ q:"EFM works by applying current at sensing pins and measuring:",
+ o:["The electrochemical noise between pins","Voltage between pins — distortions reveal wall thickness changes due to corrosion","Hydrogen egress from the pipe surface","Acoustic emissions from solids impacting the wall"],a:[1],r:"Ch.2 §2.2 EFM"},
+
+{d:2,s:"Non-Intrusive Methods",
+ q:"For EFM, increasing the pin spacing:",
+ o:["Increases resolution for localized corrosion and decreases resolution for general corrosion","Increases resolution for general corrosion and decreases resolution for localized corrosion","Has no effect on resolution","Makes the system unable to detect any corrosion"],a:[1],r:"Ch.2 §2.2 EFM"},
+
+{d:2,s:"Non-Intrusive Methods",
+ q:"Permanently mounted UT probes differ from successive manual UT measurements in that they provide:",
+ o:["Higher wall thickness measurement values","More accurate data because the exact measurement location remains constant","Ability to detect localized pitting only","Real-time electrochemical corrosion rates"],a:[1],r:"Ch.2 §2.2 Permanently Mounted UT Probes"},
+
+{d:2,s:"Hydrogen Monitoring",
+ q:"Hydrogen monitoring probes are specifically used to monitor the potential for which types of EAC?",
+ o:["SCC, MIC, and mesa corrosion","HIC, SOHIC, and SSC","Pitting, crevice, and galvanic corrosion","Erosion, cavitation, and flow-assisted damage"],a:[1],r:"Ch.2 §2.2 Hydrogen Monitoring"},
+
+{d:2,s:"Hydrogen Monitoring",
+ q:"Non-intrusive hydrogen patch probes monitor hydrogen by:",
+ o:["Measuring pressure buildup inside a hollow steel probe inserted into the pipeline","Monitoring hydrogen egress from the outer surface of the steel — using pressure or electrochemical methods","Detecting changes in ER of a hydrogen-sensitive alloy element","Measuring acoustic noise generated by hydrogen blistering"],a:[1],r:"Ch.2 §2.2 Non-intrusive Hydrogen Patch Probes"},
+
+{d:2,s:"Technique Selection",
+ q:"When EAC is expected in a pipeline, which monitoring technique(s) should be used?",
+ o:["ER probes or LPR probes","Hydrogen probes or hydrogen patch probes","Corrosion coupons only","Acoustic solid monitoring"],a:[1],r:"Ch.2 §2.2 Monitoring Technique Selection"},
+
+{d:2,s:"Technique Selection",
+ q:"For real-time monitoring to detect short corrosion upsets, which techniques are recommended?",
+ o:["Corrosion coupons and spool pieces","ER probes, LPR probes, or ECN probes","Hydrogen patch probes and EFM","ILI and ICDA only"],a:[1],r:"Ch.2 §2.2 Monitoring Technique Selection"},
+
+{d:2,s:"Technique Selection",
+ q:"When flow-assisted damage (erosion) is expected, which monitoring approach should be used?",
+ o:["Standard ER probes or LPR probes","CRA (corrosion resistant alloy) erosion ER probes or acoustic solid monitoring","Hydrogen patch probes","Fluorescence microscopy of water samples"],a:[1],r:"Ch.2 §2.2 Monitoring Technique Selection"},
+
+{d:2,s:"Gas Analysis",
+ q:"For H₂S field measurements, stain tubes may be preferred over laboratory sample collection because:",
+ o:["They are more accurate than lab analysis","H₂S can react with sample cylinders, causing H₂S levels to drop in lab samples","They are less expensive and more durable","They can detect H₂S at lower concentrations than lab instruments"],a:[1],r:"Ch.2 §2.2 Gas Analysis"},
+
+{d:2,s:"Water Analysis",
+ q:"Which water analysis parameters must be measured on-site without delay?",
+ o:["TDS, alkalinity, chloride, and sulfate","Temperature, dissolved gases (O₂, CO₂, H₂S), bacteria preservation, pH, and total alkalinity","Metal cation concentrations and organic acids","Inhibitor residuals and specific gravity"],a:[1],r:"Ch.2 §2.2 Water Analysis Sample Collection"},
+
+{d:2,s:"Water Analysis",
+ q:"After a water sample is collected, pH levels can change rapidly due to:",
+ o:["Temperature changes in transit to the lab","Dissolved gas egress from depressurization","Light exposure degrading the sample","Chemical reactions with the sample bottle"],a:[1],r:"Ch.2 §2.2 pH"},
+
+{d:2,s:"Water Analysis",
+ q:"Metal (cation) concentrations in water samples are analyzed using:",
+ o:["Ion chromatography (IC)","Inductively Coupled Plasma (ICP) or Atomic Absorption Spectroscopy (AAS)","X-ray Diffraction (XRD)","Gas chromatography"],a:[1],r:"Ch.2 §2.2 Metal Cation Concentrations"},
+
+{d:2,s:"Water Analysis",
+ q:"Inhibitor residuals alone (without supporting corrosion monitoring data) are NOT technically sound because:",
+ o:["Residuals are too expensive to measure","Residuals only confirm the chemical reached the bulk liquid — not that it was effective","Residuals always indicate 100% inhibitor effectiveness","Residuals degrade before reaching the measurement point"],a:[1],r:"Ch.2 §2.2 Inhibitor Residuals"},
+
+{d:2,s:"Solid Analysis",
+ q:"Critical testing of solid samples that must be performed ON-SITE includes:",
+ o:["XRD, EDS, and XRF","pH testing, bacterial culturing, and sulfide/carbonate spot tests","Fluorescence microscopy and ICP analysis","ATP photometry and serial dilution"],a:[1],r:"Ch.2 §2.2 Solid Analyses"},
+
+{d:2,s:"Solid Analysis",
+ q:"X-ray Diffraction (XRD) is used specifically to:",
+ o:["Determine elemental composition of a solid sample","Identify crystalline phases/compounds present — e.g., distinguishing iron sulfide from elemental sulfur","Measure the carbon content of steel","Map the geographic distribution of bacteria in deposits"],a:[1],r:"Ch.2 §2.2 XRD"},
+
+{d:2,s:"Solid Analysis",
+ q:"Energy Dispersive Spectroscopy (EDS) is more commonly used than XRF to identify elemental compositions. Which statement about EDS is correct?",
+ o:["EDS can analyze hydrocarbons directly without sample preparation","Hydrocarbons cannot be analyzed by EDS and must be removed prior to analysis","EDS requires samples larger than 10 cm²","EDS identifies crystalline phases in a sample"],a:[1],r:"Ch.2 §2.2 EDS"},
+
+{d:2,s:"Solid Analysis",
+ q:"XRD analysis CANNOT be used to determine the composition of:",
+ o:["Iron sulfide","Iron carbonate","Barium sulfate","Amorphous or organic materials"],a:[3],r:"Ch.2 §2.2 XRD"},
+
+{d:2,s:"Microbiological Monitoring",
+ q:"Sessile bacteria are more important than planktonic bacteria from a corrosion perspective because:",
+ o:["They are easier to culture and count","They are in intimate contact with system components and can directly influence corrosion","They produce more H₂S per cell than planktonic bacteria","They are resistant to all biocide treatments"],a:[1],r:"Ch.2 §2.2 Sessile Sampling"},
+
+{d:2,s:"Microbiological Monitoring",
+ q:"The serial dilution method using liquid culture media is limited because:",
+ o:["It requires specialized electronic equipment","No single medium grows all bacteria — culture conditions may underestimate bacterial populations","It only works at temperatures below 40°C","It can only detect SRB, not APB or general heterotrophs"],a:[1],r:"Ch.2 §2.2 Liquid Culture Media"},
+
+{d:2,s:"Microbiological Monitoring",
+ q:"ATP (Adenosine Triphosphate) photometry measures bacteria by:",
+ o:["Color change when bacteria react with sulfide compounds","Quantifying ATP — present in all living cells — using light emission when ATP reacts with an enzyme","Measuring the electrochemical current produced by bacterial metabolism","Detecting hydrogen production by SRB"],a:[1],r:"Ch.2 §2.2 ATP Photometry"},
+
+{d:2,s:"Microbiological Monitoring",
+ q:"APS Reductase testing is specific to which type of bacteria?",
+ o:["General heterotrophic bacteria","Nitrate reducing bacteria (NRB)","Sulfate reducing bacteria (SRB)","Acid producing bacteria (APB)"],a:[2],r:"Ch.2 §2.2 APS Reductase"},
+
+{d:2,s:"Microbiological Monitoring",
+ q:"The minimum detection limit for both ATP photometry and fluorescence microscopy is:",
+ o:["100 organisms/mL","1,000 organisms/mL","10,000 organisms/mL","1,000,000 organisms/mL"],a:[1],r:"Ch.2 §2.2 ATP Photometry / Fluorescence Microscopy"},
+
+{d:2,s:"Inspection Methods",
+ q:"Inspection methods differ from monitoring methods in that inspection methods:",
+ o:["Provide real-time corrosion rates","Detect and evaluate damaged areas and provide information on extent of corrosion damage, but NOT the time over which it occurred","Can only be performed at pig launchers and receivers","Require access to the interior of the pipe"],a:[1],r:"Ch.2 §2.3 Inspection Methods"},
+
+{d:2,s:"ICDA",
+ q:"The Internal Corrosion Direct Assessment (ICDA) four-step process in correct order is:",
+ o:["Detailed Examination → Pre-assessment → Indirect Inspection → Post-assessment","Pre-assessment → Indirect Inspection → Detailed Examination → Post-assessment","Indirect Inspection → Pre-assessment → Detailed Examination → Post-assessment","Post-assessment → Pre-assessment → Indirect Inspection → Detailed Examination"],a:[1],r:"Ch.2 §2.4 Assessments"},
+
+{d:2,s:"ICDA",
+ q:"Dry Gas ICDA (DG-ICDA) per NACE SP0206 applies to pipelines that:",
+ o:["Regularly transport free liquid water","Transport normally dry natural gas","Transport liquid petroleum products","Have bidirectional flow"],a:[1],r:"Ch.2 §2.4 / NACE SP0206"},
+
+{d:2,s:"ICDA",
+ q:"ICDA pre-assessment objectives include:",
+ o:["Performing physical excavations at suspected IC locations","Collecting and evaluating all available data to determine ICDA feasibility and identify critical inclinations","Measuring wall thickness at calculated worst-case locations","Calculating NPV of the ICDA program"],a:[1],r:"Ch.2 §2.4 ICDA"},
+
+{d:2,s:"ICDA",
+ q:"ICDA post-assessment is used to:",
+ o:["Install new monitoring probes","Perform emergency chemical treatment","Determine reassessment intervals based on corrosion rates found during detailed examination","Select the type of ILI tool for the next inspection"],a:[2],r:"Ch.2 §2.4 ICDA"},
+
+{d:2,s:"ICDA",
+ q:"In DG-ICDA, what is the significance of the 'critical inclination angle'?",
+ o:["It is the angle at which the pipe becomes non-piggable","It is the pipeline inclination above which water droplets cannot accumulate — locations below it are prioritized for detailed examination","It is the maximum angle for foam pig deployment","It is the incline angle at which ILI tools lose traction"],a:[1],r:"Ch.2 §2.4 ICDA"},
+
+{d:2,s:"Hydrostatic Testing",
+ q:"A hydrostatic pressure test provides which information about internal corrosion?",
+ o:["Precise location and depth of corrosion pits","Measurement of instantaneous corrosion rate","Confirmation no leaks exist at test pressure — no direct information on IC presence or severity (absent failures)","Detection of wall loss greater than 10%"],a:[2],r:"Ch.2 §2.4 / Ch.1 §1.5 Inspections"},
+
+{d:2,s:"ILI",
+ q:"In-Line Inspection (ILI) tools used for integrity assessment are also commonly known as:",
+ o:["Mandrel pigs","Smart pigs","Gel pigs","Sphere pigs"],a:[1],r:"Ch.2 §2.4 Assessments"},
+
+{d:2,s:"System Evaluation",
+ q:"When it is not feasible to install monitoring devices at ideal pipeline locations, monitoring is often performed at:",
+ o:["ILI tool launch and receive points","Separators, slug catchers, or headers at pipeline facilities","Pig cleaning envelopes only","SCADA monitoring points only"],a:[1],r:"Ch.2 §2.2 Monitoring Points at Facilities"},
+
+{d:2,s:"System Evaluation",
+ q:"According to the manual, a single high corrosion rate monitoring result:",
+ o:["Is sufficient to confirm an IC problem and initiate mitigation","Is NOT sufficient to confirm an IC problem — repeated high rates are needed (unless confirming inspection/failure results)","Should immediately trigger pipeline shutdown","Should be ignored if a single coupon was used"],a:[1],r:"Ch.1 §1.5 Frequency"},
+
+// ──────────────────────────────────────────────────────────────
+// DOMAIN 3 — CHAPTER 3: How Do I Stop It? (35 questions)
+// ──────────────────────────────────────────────────────────────
+{d:3,s:"Maintenance Pigging",
+ q:"Maintenance (cleaning) pigging is used to:",
+ o:["Measure wall thickness and detect metal loss","Remove accumulated water and/or solids from a pipeline","Apply corrosion inhibitor films to the pipe wall","Transport product between facilities"],a:[1],r:"Ch.3 §3.1 Maintenance Pigging"},
+
+{d:3,s:"Maintenance Pigging",
+ q:"Mandrel pigs have a metal body and are equipped with scraper cups or discs. What is the main difference between cups and discs?",
+ o:["Cups are more rigid; discs are more flexible","Cups are for uni-directional flow; discs can be used for uni-directional or bi-directional flow","Cups are for liquid lines; discs are for gas lines","Cups are reusable; discs are sacrificial"],a:[1],r:"Ch.3 §3.1 Mandrel Pigs"},
+
+{d:3,s:"Maintenance Pigging",
+ q:"Foam pigs are preferred over mandrel pigs in systems with tight bends, tees, and valves because foam pigs are:",
+ o:["Heavier and more resistant to flow","Compressible, expandable, lightweight, and flexible","Equipped with brushes that can remove hard deposits","More effective at removing large volumes of water"],a:[1],r:"Ch.3 §3.1 Foam Pigs"},
+
+{d:3,s:"Maintenance Pigging",
+ q:"When pigging a branched pipeline system, in what order should pigging be performed?",
+ o:["Main line first, then lateral lines","Lateral lines first, then the main line","Both simultaneously","Order is irrelevant for branched systems"],a:[1],r:"Ch.3 §3.1 Cleaning Frequency"},
+
+{d:3,s:"Maintenance Pigging",
+ q:"A gel pig is primarily used to:",
+ o:["Provide maximum mechanical scraping using wire brushes","Suspend deposits and debris — often run in conjunction with other pigs","Measure pipeline geometry and detect corrosion","Replace the need for chemical treatment"],a:[1],r:"Ch.3 §3.1 Gel Pigs"},
+
+{d:3,s:"Maintenance Pigging",
+ q:"Pigging can REMOVE a protective scale from the pipe wall. What consequence can this have?",
+ o:["It permanently improves corrosion protection","It can expose the pipe surface to a corrosive environment, potentially causing a temporary increase in corrosion rate","It has no effect on the corrosion rate","It makes the pipe surface more receptive to chemical inhibitor films"],a:[1],r:"Ch.3 §3.1 Limitations"},
+
+{d:3,s:"Maintenance Pigging",
+ q:"The initial pigging frequency should be based on:",
+ o:["Company budget constraints only","Known or suspected accumulation rates — adjusted after reviewing results of initial pig runs","Regulatory requirements only","The diameter of the pipeline"],a:[1],r:"Ch.3 §3.1 Cleaning Frequency Schedule"},
+
+{d:3,s:"Chemical Treatment",
+ q:"The two most common application methods for chemical treatment are:",
+ o:["Slug treatment and dosing","Continuous injection and batch treatment","Pigging and gas injection","Online and offline treatment"],a:[1],r:"Ch.3 §3.2 Application Methods"},
+
+{d:3,s:"Chemical Treatment",
+ q:"Continuous injection of a chemical treatment is used when:",
+ o:["A one-time protective film lasting months is needed","A specified concentration of chemical is desired in the fluids continuously","The pipeline is offline for maintenance","The system has no pig launchers or receivers"],a:[1],r:"Ch.3 §3.2 Continuous Injection"},
+
+{d:3,s:"Chemical Treatment",
+ q:"Batch treatment chemicals are typically injected at what concentration?",
+ o:["Low concentration (single-digit ppm) over a long period","High concentration (tens of thousands of ppm) for a brief period","The same concentration as continuous injection","At the same rate as oxygen scavengers"],a:[1],r:"Ch.3 §3.2 Batch Treatment"},
+
+{d:3,s:"Chemical Treatment",
+ q:"Where batch treatment is performed using pigs, a tight seal between the pig and pipe wall is:",
+ o:["Desired to maximize contact of the chemical with the pipe surface","Undesirable — it can result in an insufficient film thickness being applied","Required for gel pigs but not for mandrel pigs","Neutral — it has no effect on treatment effectiveness"],a:[1],r:"Ch.3 §3.2 Batch Treatment"},
+
+{d:3,s:"Chemical Treatment",
+ q:"Generally, increasing temperature has what effect on corrosion inhibitor performance?",
+ o:["Improves performance by increasing molecular activity","Adverse effect — causes breakdown of the chemical and increases corrosion rate","No effect on organic inhibitors","Improves performance only for oil-soluble inhibitors"],a:[1],r:"Ch.3 §3.2 Temperature"},
+
+{d:3,s:"Chemical Treatment",
+ q:"High shear from high velocities can have what effect on chemical treatment performance?",
+ o:["Improves delivery of the chemical to the pipe surface","Adverse effect — disrupts or removes the protective inhibitor film","No effect for oil-soluble inhibitors","Increases the chemical concentration at the pipe surface"],a:[1],r:"Ch.3 §3.2 Velocity"},
+
+{d:3,s:"Corrosion Inhibitors",
+ q:"Corrosion inhibitors most commonly work by:",
+ o:["Reacting with and neutralizing corrosive species in the fluid","Adsorbing to the metal surface and forming a protective film between the aqueous phase and the pipe","Increasing the pH of the water above neutral","Precipitating a scale layer that blocks the pipe wall"],a:[1],r:"Ch.3 §3.2 Corrosion Inhibitors"},
+
+{d:3,s:"Corrosion Inhibitors",
+ q:"Water-soluble corrosion inhibitors are appropriate for:",
+ o:["Crude oil systems where water is absent","Systems where water is the only liquid phase OR where sufficient water is present as carrier","Systems with water cuts above 50% only","Supercritical CO₂ pipelines"],a:[1],r:"Ch.3 §3.2 Water Soluble Corrosion Inhibitors"},
+
+{d:3,s:"Corrosion Inhibitors",
+ q:"Oil-soluble inhibitors are most applicable when:",
+ o:["Water is the predominant phase","Oil is the predominant phase and the amount of water is small","Both oil and water are present in equal proportions","The system uses continuous injection only"],a:[1],r:"Ch.3 §3.2 Oil Soluble Corrosion Inhibitors"},
+
+{d:3,s:"Corrosion Inhibitors",
+ q:"Film persistency is a measure of a corrosion inhibitor film's:",
+ o:["Ability to kill bacteria in the biofilm","Stability — ability to remain undisturbed on the surface once applied","Corrosion inhibition efficiency at high temperatures","Solubility in crude oil"],a:[1],r:"Ch.3 §3.2 Oil Soluble Corrosion Inhibitors"},
+
+{d:3,s:"Corrosion Inhibitors",
+ q:"Anodic inhibitors that are passivators (such as chromates and nitrites) require which condition to function?",
+ o:["High chloride content","Oxygen — unlike passivators, non-passivators require oxygen; passivators (chromates, nitrites) do NOT require oxygen","Acidic pH below 4","High concentrations of CO₂"],a:[1],r:"Ch.3 §3.2 Inorganic Corrosion Inhibitors"},
+
+{d:3,s:"Corrosion Inhibitors",
+ q:"If the concentration of anodic inhibitors is INSUFFICIENT to cover all anodic regions, what occurs?",
+ o:["The inhibitor simply becomes ineffective with no adverse effects","Severe pitting can form due to the large cathode/small anode ratio","The inhibitor switches to acting as a cathodic inhibitor","The pipeline experiences accelerated uniform corrosion"],a:[1],r:"Ch.3 §3.2 Inorganic Corrosion Inhibitors"},
+
+{d:3,s:"Biocides",
+ q:"Biocides are used in pipeline systems primarily to:",
+ o:["Remove H₂S from the gas stream","Control or eliminate microbial growth that can cause or accelerate corrosion","Reduce CO₂ partial pressure","Prevent scale deposition in high-TAN crude"],a:[1],r:"Ch.3 §3.2 Biocides"},
+
+{d:3,s:"Biocides",
+ q:"Biocide applications are often combined with maintenance pigging because:",
+ o:["Pigs carry biocide directly to bacteria colonies","Pigging disrupts surface deposits and biofilms, allowing the biocide to reach the bacteria on the pipe surface","Pigs remove dissolved biocide from the fluid phase","Pigging increases the biocide concentration in the water phase"],a:[1],r:"Ch.3 §3.2 Biocides"},
+
+{d:3,s:"Biocides",
+ q:"Bacteria can develop apparent resistance to a biocide through prolonged exposures. To prevent this, methods include:",
+ o:["Only increasing biocide concentration indefinitely","Altering the injection method or switching biocide products periodically","Reducing pigging frequency to avoid disturbing biofilms","Converting to continuous low-rate injection"],a:[1],r:"Ch.3 §3.2 Resistance to Biocides"},
+
+{d:3,s:"Biocides",
+ q:"Monitoring of biocide effectiveness requires monitoring of which two types of bacteria?",
+ o:["Only planktonic bacteria counts","Only sessile bacteria counts","Both sessile AND planktonic bacteria — planktonic levels alone don't confirm effectiveness against pipe-wall bacteria","SRB and NRB counts only"],a:[2],r:"Ch.3 §3.2 Biocides"},
+
+{d:3,s:"Biocides",
+ q:"Biocompetitive exclusion as an alternative to biocides works by:",
+ o:["Increasing pipeline velocity above biofilm formation threshold","Using nitrate-reducing bacteria (NRB) to compete with and displace sulfate-reducing bacteria (SRB)","Applying heat to kill bacteria in the pipeline","Adding heavy metal toxins to inhibit bacteria"],a:[1],r:"Ch.3 §3.2 Alternatives to Biocides"},
+
+{d:3,s:"Scavengers",
+ q:"Oxygen scavengers remove oxygen by:",
+ o:["Elevating system pH to prevent oxygen dissolution","Chemical reaction with an oxidizable substance (e.g., sodium sulfite reacting with O₂ to form sodium sulfate)","Physical absorption onto solid desiccant beds","Catalytic combustion at the pipe wall"],a:[1],r:"Ch.3 §3.2 Oxygen Scavengers"},
+
+{d:3,s:"Scavengers",
+ q:"The most commonly used H₂S scavengers are:",
+ o:["Sodium sulfite and sodium bisulfite","Triazines and ammonia","Glutaraldehyde and THPS","Chlorine and hypochlorite"],a:[1],r:"Ch.3 §3.2 H₂S Scavengers"},
+
+{d:3,s:"Scavengers",
+ q:"Scavengers should be selected for the phase in which:",
+ o:["Corrosion is expected to be lowest","The target corrosive species removal is desired — scavengers react in the phase in which they are soluble","The operating temperature is highest","The highest flow velocity is present"],a:[1],r:"Ch.3 §3.2 Scavengers"},
+
+{d:3,s:"Design and Operation",
+ q:"Which three processes are used for water removal prior to a pipeline?",
+ o:["Inhibition, pigging, dehydration","Separation, dehydration, coalescence","Amine scrubbing, membrane separation, catalytic combustion","Centrifugal separation, drying, and filtration only"],a:[1],r:"Ch.3 §3.3 Water Removal"},
+
+{d:3,s:"Design and Operation",
+ q:"Amine scrubbers are used to remove which potentially corrosive gases from a gas stream?",
+ o:["O₂ and N₂","CO₂ and H₂S","H₂O and SO₂","CH₄ and CO₂"],a:[1],r:"Ch.3 §3.3 Removal of Potentially Corrosive Gases"},
+
+{d:3,s:"Design and Operation",
+ q:"For liquid petroleum lines with low water cuts, increasing the flow rate can:",
+ o:["Create water-in-oil dispersion that decreases corrosion potential","Promote stratified flow increasing corrosion risk","Have no effect on the water distribution","Increase mesa corrosion by removing protective scales"],a:[0],r:"Ch.3 §3.3 Modifying Flow Characteristics"},
+
+{d:3,s:"Design and Operation",
+ q:"For pipelines experiencing erosion-corrosion, decreasing flow rates can:",
+ o:["Promote solid deposition at low spots","Decrease corrosion rate by reducing removal of protective films","Increase top-of-line corrosion","Make pigging less effective"],a:[1],r:"Ch.3 §3.3 Modifying Flow Characteristics"},
+
+{d:3,s:"Physical Design Changes",
+ q:"Which physical design change can reduce the potential for internal corrosion at bolted connections?",
+ o:["Installing larger diameter pipe","Replacing couplings with welded joints to eliminate crevices","Adding more pig launchers and receivers","Installing drips at all high points"],a:[1],r:"Ch.3 §3.3 Physical Design Changes"},
+
+{d:3,s:"Selecting Methods",
+ q:"Selection of the appropriate mitigation method should be based on:",
+ o:["Company budget constraints only","Corrosion mechanisms, system design, expected corrosion severity, cost, risk, and company preference","Only the corrosion rate measured by monitoring","The type of ILI tool available"],a:[1],r:"Ch.3 §3.4"},
+
+{d:3,s:"Effectiveness",
+ q:"The effectiveness of mitigation is determined by:",
+ o:["Reviewing manufacturer's datasheets for the treatment chemical","Monitoring or inspection comparing results before and during mitigation","Counting the number of pig runs performed","Only reviewing inhibitor residual levels"],a:[1],r:"Ch.3 §3.5 Effectiveness of Mitigation Methods"},
+
+{d:3,s:"Effectiveness",
+ q:"For systems where baseline uninhibited monitoring data is unavailable, what cannot be determined?",
+ o:["Whether the current corrosion rates are acceptable","The reduction of corrosion rates achieved by the current mitigation method","The type of corrosion occurring","The location of the worst corrosion"],a:[1],r:"Ch.3 §3.5 Effectiveness"},
+
+// ──────────────────────────────────────────────────────────────
+// DOMAIN 4 — CHAPTER 4 (Design) + CHAPTER 5 (Risk/Econ) (25 q)
+// ──────────────────────────────────────────────────────────────
+{d:4,s:"Service Environment",
+ q:"When designing a pipeline, it is critical to consider both normal AND abnormal operating conditions because:",
+ o:["Abnormal conditions are typically more economical to design for","Brief variations from normal conditions (shutdowns, upsets) can significantly impact corrosion severity","Only maximum design pressure matters for corrosion","Abnormal conditions are excluded from regulatory requirements"],a:[1],r:"Ch.4 §4.1"},
+
+{d:4,s:"Materials Selection",
+ q:"Carbon steel is the predominant material for pipelines. When corrosion rates cannot be acceptably reduced by mitigation, the typical second option is:",
+ o:["Cast iron","Plastic pipe (HDPE)","Corrosion Resistant Alloy (CRA)","Cement mortar lining only"],a:[2],r:"Ch.4 §4.4 Materials Selection"},
+
+{d:4,s:"Materials Selection",
+ q:"Cement Mortar Lining (CML) is primarily applied for which type of pipeline?",
+ o:["High-pressure natural gas transmission","Produced water pipelines (disposal and high-pressure injection)","Crude oil transmission pipelines","Jet fuel distribution lines"],a:[1],r:"Ch.4 §4.4 CML"},
+
+{d:4,s:"Materials Selection",
+ q:"Internal coatings add approximately what percentage to the initial cost of pipe?",
+ o:["2–5%","10–12%","17–21%","30–35%"],a:[2],r:"Ch.4 §4.4 Protective Coatings"},
+
+{d:4,s:"Materials Selection",
+ q:"A key limitation of elastomeric liners is that they:",
+ o:["Cannot be used in pipelines longer than 100 m","Must be vented at regular intervals to prevent collapse if pipeline pressure drops","Cannot withstand pigging operations","Are only available for pipe diameters above NPS 24"],a:[1],r:"Ch.4 §4.4 Elastomeric Liners"},
+
+{d:4,s:"Gas Dehydration",
+ q:"Liquid desiccant (glycol) dehydration is the most commonly used dehydration method. The glycol becomes water-rich and is regenerated by:",
+ o:["Passing it through a molecular sieve","Feeding it to a reboiler where water is boiled off","Centrifugal separation","Chemical reaction with an oxygen scavenger"],a:[1],r:"Ch.4 §4.3 Liquid Desiccant"},
+
+{d:4,s:"Gas Dehydration",
+ q:"A disadvantage of solid desiccant dehydration is that the desiccant:",
+ o:["Requires glycol regeneration systems","Is susceptible to fouling from heavy hydrocarbons and poisoning from H₂S and CO₂","Cannot achieve pipeline quality water content","Is not regenerable"],a:[1],r:"Ch.4 §4.3 Solid Desiccant"},
+
+{d:4,s:"Corrosion Mitigation (Design)",
+ q:"The best means of controlling galvanic corrosion is to:",
+ o:["Apply a coating only to the anode surface","Eliminate the galvanic couple by design (select materials near each other in the galvanic series, use insulated connectors)","Increase the flow velocity to avoid scale buildup","Apply cathodic protection to the anodic section"],a:[1],r:"Ch.4 §4.5 Galvanic Corrosion"},
+
+{d:4,s:"Corrosion Mitigation (Design)",
+ q:"When using coatings to control galvanic corrosion, the critical design rule is:",
+ o:["Coat only the anodic material","Never coat only the anode — both should be coated, since coating defects on the anode create severe localized attack","Coat only the cathodic material","Coating is not effective for galvanic corrosion control"],a:[1],r:"Ch.4 §4.5 Galvanic Corrosion"},
+
+{d:4,s:"Corrosion Mitigation (Design)",
+ q:"Stress Corrosion Cracking (SCC) can be controlled by eliminating one of three factors. Which three? SELECT THREE",
+ o:["Susceptible alloy","High flow velocity","Tensile stress","Corrosive environmental species (hydroxides, chlorides, oxygen)"],a:[0,2,3],multi:true,r:"Ch.4 §4.5 SCC"},
+
+{d:4,s:"Corrosion Mitigation (Design)",
+ q:"SOHIC resistance is enhanced beyond typical HIC controls by:",
+ o:["Adding calcium to reduce sulfur inclusions","Post-weld heat treatment (PWHT) to relieve residual stresses","Increasing wall thickness above the SMYS limit","Using seamless pipe instead of ERW pipe"],a:[1],r:"Ch.4 §4.5 SOHIC"},
+
+{d:4,s:"Corrosion Mitigation (Design)",
+ q:"To control erosion-corrosion, which design approach is recommended?",
+ o:["Install right-angle T-junctions to improve cleaning efficiency","Avoid abrupt flow direction changes — use maximum radius elbows","Increase fluid velocity to sweep solids out","Use carbon steel pipe only"],a:[1],r:"Ch.4 §4.5 Erosion-Corrosion"},
+
+{d:4,s:"Risk Management",
+ q:"Risk is formally defined as:",
+ o:["The potential for equipment failure","Probability of failure × consequence of failure (ISO/IEC Guide 73)","The hazard identification score from a HAZOP study","The annual likelihood of a pipeline leak"],a:[1],r:"Ch.5 §5.1 Risk Management"},
+
+{d:4,s:"Risk Management",
+ q:"The four steps of the risk management process are:",
+ o:["Plan, Do, Check, Act","Identification, Evaluation, Mitigation, Monitoring","Assess, Treat, Review, Report","HAZID, HAZOP, FMEA, Bow-Tie"],a:[1],r:"Ch.5 §5.1 Risk Management"},
+
+{d:4,s:"Risk Management",
+ q:"The Bow-Tie technique in risk management is used to:",
+ o:["Calculate NPV of mitigation options","Visualize relationships between causes, a hazardous event, and consequences — with controls on both sides","Select chemical treatment methods","Determine corrosion rate from monitoring data"],a:[1],r:"Ch.5 §5.1 Bow-Tie Technique"},
+
+{d:4,s:"Risk Management",
+ q:"Risk transfer (e.g., insurance) means:",
+ o:["The overall risk is eliminated","The financial or legal liability transfers to another entity — overall risk does NOT decrease","Risk is reduced to an acceptable level","The pipeline operator is no longer responsible for safety"],a:[1],r:"Ch.5 §5.1 Risk Mitigation"},
+
+{d:4,s:"Economics",
+ q:"Net Present Value (NPV) is used in IC management because:",
+ o:["It calculates the book value of monitoring equipment","A positive NPV indicates the investment exceeds the expected rate of return and generates revenue; negative NPV indicates opportunity loss","It determines the raw payback period of a monitoring program","It measures the current year income from a pipeline operation"],a:[1],r:"Ch.5 §5.2 NPV"},
+
+{d:4,s:"Economics",
+ q:"Profitability Index (PI) is defined as:",
+ o:["NPV divided by initial capital investment","1 + (NPV / Present Value of capital investment) — the higher the PI, the better the investment","Rate of return divided by discount rate","Annual cash flow divided by total investment"],a:[1],r:"Ch.5 §5.2 PI"},
+
+{d:4,s:"Economics",
+ q:"For investment decision-making, an NPV > 0 means:",
+ o:["The project should be rejected","The investment yields the same return as the alternative (indifferent)","The investment exceeds the expected rate of return — proceed","The investment results in an opportunity loss"],a:[2],r:"Ch.5 Table 5.3"},
+
+{d:4,s:"Economics",
+ q:"Life-cycle costing considers costs over the entire life of a structure including all EXCEPT which of the following?",
+ o:["Installation and commissioning","Operation and inspection","Repair and replacement","Stock market performance of the pipeline company"],a:[3],r:"Ch.5 §5.2 Life-cycle costing"},
+
+{d:4,s:"IC Management Program",
+ q:"The purpose of an Internal Corrosion Management Plan is to:",
+ o:["Determine the material to be used for pipe replacement","Document the company's IC philosophy, routine data collection, and monitoring/inspection/mitigation activities","Perform real-time corrosion rate calculations","Replace the need for monitoring with economic modeling"],a:[1],r:"Ch.5 §5.3 IC Management Plan"},
+
+{d:4,s:"IC Management Program",
+ q:"Data integrity in a data management system refers to:",
+ o:["The security of the data against cyberattacks","Consistency, accuracy, and correctness of data stored in the system","The quantity of data points collected per year","The age of the monitoring equipment providing the data"],a:[1],r:"Ch.5 §5.3 Data Management and Integration"},
+
+{d:4,s:"IC Management Program",
+ q:"Management of Change (MOC) for IC programs must be triggered when which changes occur? SELECT THREE",
+ o:["Product mix change","Change in company CEO","Change in flow direction","Change in pressure or temperature"],a:[0,2,3],multi:true,r:"Ch.5 §5.3 Management of Changes"},
+
+{d:4,s:"IC Management Program",
+ q:"A reduction in pipeline flow rate may result in which IC consequence?",
+ o:["Decreased top-of-line corrosion due to lower gas velocity","Flow regime changing from water-in-oil dispersion to stratified flow, making the pipe water-wet and increasing IC potential","Reduced mesa corrosion due to lower CO₂ transport to the surface","Immediate need for higher-concentration biocide treatment"],a:[1],r:"Ch.5 §5.3 Change of Flow"},
+
+{d:4,s:"IC Management Program",
+ q:"In a gas system with high water vapor content, a DECREASE in temperature may:",
+ o:["Always decrease the corrosion rate","Decrease the corrosion rate due to reduced chemical reaction kinetics","Increase internal corrosion by allowing water to condense on pipe walls","Have no effect since the water is already in vapor phase"],a:[2],r:"Ch.5 §5.3 Pressure and Temperature Changes"},
+];
+
+// ═══════════════════════════════════════════════════════════════
+// QUIZ ENGINE
+// ═══════════════════════════════════════════════════════════════
+let currentDomain=0,questions=[],idx=0,score=0,answered=0,sel=[],revealed=false;
+let domainScores={1:{c:0,t:0},2:{c:0,t:0},3:{c:0,t:0},4:{c:0,t:0}};
+
+const DCOLOR={1:'--d1',2:'--d2',3:'--d3',4:'--d4'};
+const DNAME={1:'Ch.1 Basics',2:'Ch.2 Assessment',3:'Ch.3 Mitigation',4:'Ch.4+5 Design/Risk'};
+
+function shuffle(a){return[...a].sort(()=>Math.random()-.5);}
+
+function loadDomain(d){
+  currentDomain=d;
+  document.querySelectorAll('.epg-card').forEach((c,i)=>{c.classList.toggle('active-tab',i===d);});
+  const labels=['All Chapters — Full Simulation','Chapter 1: Do I Have An IC Problem? (Basics)','Chapter 2: How Bad Is It? (Assessment)','Chapter 3: How Do I Stop It? (Mitigation)','Chapters 4+5: Design & Risk Management'];
+  document.getElementById('domainLabel').textContent=labels[d];
+  questions=shuffle(d===0?QB:QB.filter(q=>q.d===d));
+  idx=0;score=0;answered=0;
+  domainScores={1:{c:0,t:0},2:{c:0,t:0},3:{c:0,t:0},4:{c:0,t:0}};
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.getElementById('qArea').style.display='block';
+  document.getElementById('quizFtr').style.display='flex';
+  renderQ();
+}
+
+function renderQ(){
+  if(idx>=questions.length){showResults();return;}
+  const q=questions[idx];
+  revealed=false;sel=[];
+  const total=questions.length;
+  const pct=Math.round((idx/total)*100);
+  document.getElementById('progTxt').textContent=`${idx+1} / ${total}`;
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('scoreLbl').textContent=score;
+  document.getElementById('nextBtn').disabled=true;
+  const dc=`var(${DCOLOR[q.d]||'--text'})`;
+  const mb=q.multi?`<span class="multi-badge">SELECT ${q.a.length}</span>`:'';
+  const opts=q.o.map((o,i)=>`
+    <div class="option" id="opt${i}" onclick="selectOpt(${i})">
+      <span class="opt-key">${String.fromCharCode(65+i)}</span>
+      <span class="opt-text">${o}</span>
+    </div>`).join('');
+  document.getElementById('qArea').innerHTML=`
+    <div class="q-meta">
+      <span class="q-num">Q${idx+1}</span>
+      <span class="q-tag" style="color:${dc}">D${q.d} · ${DNAME[q.d]} · ${q.s}</span>
+      ${mb}
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">${opts}</div>
+    <div class="feedback" id="fb"></div>
+    <div class="ref-tag">REF: ${q.r}</div>`;
+}
+
+function selectOpt(i){
+  if(revealed)return;
+  const q=questions[idx];
+  if(q.multi){
+    const pos=sel.indexOf(i);
+    if(pos>-1){sel.splice(pos,1);document.getElementById('opt'+i).classList.remove('selected');}
+    else{sel.push(i);document.getElementById('opt'+i).classList.add('selected');}
+    if(sel.length===q.a.length)checkAns();
+  }else{
+    sel=[i];document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+    document.getElementById('opt'+i).classList.add('selected');checkAns();
+  }
+}
+
+function checkAns(){
+  revealed=true;
+  const q=questions[idx];
+  const cs=new Set(q.a);const ss=new Set(sel);
+  const ok=q.a.length===sel.length&&q.a.every(a=>ss.has(a));
+  document.querySelectorAll('.option').forEach(o=>{o.classList.add('disabled');o.onclick=null;});
+  q.o.forEach((_,i)=>{
+    const el=document.getElementById('opt'+i);
+    if(cs.has(i)&&ss.has(i))el.classList.add('correct');
+    else if(cs.has(i))el.classList.add('correct');
+    else if(ss.has(i))el.classList.add('wrong');
+  });
+  if(ok){score++;domainScores[q.d].c++;}
+  domainScores[q.d].t++;answered++;
+  const fb=document.getElementById('fb');
+  if(ok){
+    fb.className='feedback ok show';fb.innerHTML=`<strong>✓ Correct!</strong>Ref: ${q.r}`;
+  }else{
+    const cl=q.a.map(a=>String.fromCharCode(65+a)+') '+q.o[a]).join(' &amp; ');
+    fb.className='feedback fail show';fb.innerHTML=`<strong>✗ Incorrect.</strong>Correct: ${cl}<br>Ref: ${q.r}`;
+  }
+  document.getElementById('scoreLbl').textContent=score;
+  document.getElementById('nextBtn').disabled=false;
+}
+
+function next(){idx++;renderQ();}
+function skip(){if(revealed)next();else{idx++;renderQ();}}
+
+function showResults(){
+  document.getElementById('qArea').style.display='none';
+  document.getElementById('quizFtr').style.display='none';
+  const rs=document.getElementById('resultsScreen');rs.classList.add('show');
+  const total=questions.length;
+  const pct=Math.round((score/total)*100);
+  const pass=pct>=70;
+  document.getElementById('rScore').textContent=pct+'%';
+  document.getElementById('rScore').className='r-score '+(pass?'pass':'fail');
+  document.getElementById('rLbl').textContent=pass?'✓ PASSING — Target ≥ 70%':'✗ Below target — Review and retry';
+  document.getElementById('rStats').innerHTML=`
+    <div class="r-stat"><strong>${score}</strong><span>Correct</span></div>
+    <div class="r-stat"><strong>${total-score}</strong><span>Incorrect</span></div>
+    <div class="r-stat"><strong>${total}</strong><span>Total</span></div>
+    <div class="r-stat"><strong>${pct}%</strong><span>Score</span></div>`;
+  const dcols={1:'var(--d1)',2:'var(--d2)',3:'var(--d3)',4:'var(--d4)'};
+  const drows=Object.entries(domainScores).filter(([,v])=>v.t>0).map(([d,v])=>{
+    const p=v.t>0?Math.round((v.c/v.t)*100):0;
+    return`<div class="domain-row">
+      <div class="dname">${DNAME[d]}</div>
+      <div class="domain-bar-bg"><div class="domain-bar-fill" style="width:${p}%;background:${dcols[d]};"></div></div>
+      <div class="domain-pct">${p}%</div>
+    </div>`;
+  }).join('');
+  document.getElementById('rBreakdown').innerHTML=`<h4>Performance by Domain</h4>${drows}`;
+  document.getElementById('progFill').style.width='100%';
+  document.getElementById('progTxt').textContent=`${total} / ${total}`;
+}
+
+loadDomain(0);
+</script>
+</body>
+</html>
